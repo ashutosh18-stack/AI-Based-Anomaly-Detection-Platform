@@ -1,0 +1,33 @@
+# =============================================================================
+# requirements.txt
+# Healthcare AI Anomaly Detection System
+# Python 3.9+
+# =============================================================================
+
+# ── Web Framework ─────────────────────────────────────────────
+Flask==3.0.3
+Flask-Cors==4.0.1
+gunicorn==22.0.0            # production WSGI server
+
+# ── Database ──────────────────────────────────────────────────
+psycopg2-binary==2.9.9      # PostgreSQL adapter (binary wheel – no libpq needed)
+
+# ── Machine Learning ──────────────────────────────────────────
+scikit-learn==1.4.2
+numpy==1.26.4
+pandas==2.2.2
+joblib==1.4.2               # model serialisation
+
+# ── Deep Learning ─────────────────────────────────────────────
+tensorflow==2.16.1          # includes Keras
+# NOTE: On Windows you may need to install the CPU-only variant:
+#   pip install tensorflow-cpu==2.16.1
+
+# ── Streaming ─────────────────────────────────────────────────
+kafka-python-ng==2.2.2
+
+# ── Environment ───────────────────────────────────────────────
+python-dotenv==1.0.1        # loads .env files automatically
+
+# ── Utilities ─────────────────────────────────────────────────
+python-dateutil==2.9.0

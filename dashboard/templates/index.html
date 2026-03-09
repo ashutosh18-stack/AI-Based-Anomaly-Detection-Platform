@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-Driven Healthcare Anomaly Detection – real-time patient vitals monitoring dashboard powered by Isolation Forest and Autoencoder ML models." />
+  <title>Healthcare AI – Anomaly Detection Dashboard</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Local styles -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════ TOP NAV ═══════════════════════ -->
+<header class="topnav">
+  <div class="topnav__brand">
+    <span class="topnav__pulse-ring"></span>
+    <svg class="topnav__icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 12h4l3-9 4 18 3-9h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="topnav__title">Healthcare AI <em>Anomaly Detection</em></span>
+  </div>
+
+  <nav class="topnav__links">
+    <a href="#overview"  class="active">Overview</a>
+    <a href="#charts">Charts</a>
+    <a href="#alerts">Alerts</a>
+    <a href="#history">History</a>
+  </nav>
+
+  <div class="topnav__status" id="connectionStatus">
+    <span class="status-dot status-dot--connecting"></span>
+    <span class="status-label">Connecting…</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+<main class="main" id="overview">
+
+  <!-- ── Stat cards ─────────────────────────────────────────── -->
+  <section class="stats-grid" aria-label="Monitoring Statistics">
+
+    <article class="stat-card" id="card-hr">
+      <div class="stat-card__icon stat-card__icon--heart">
+        <!-- heart icon -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Heart Rate</p>
+        <p class="stat-card__value" id="val-hr">-- <span class="stat-card__unit">bpm</span></p>
+        <p class="stat-card__sub" id="sub-hr">Awaiting data…</p>
+      </div>
+    </article>
+
+    <article class="stat-card" id="card-spo2">
+      <div class="stat-card__icon stat-card__icon--spo2">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8zm-1-12h2v4h-2zm0 6h2v2h-2z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">SpO₂</p>
+        <p class="stat-card__value" id="val-spo2">-- <span class="stat-card__unit">%</span></p>
+        <p class="stat-card__sub" id="sub-spo2">Awaiting data…</p>
+      </div>
+    </article>
+
+    <article class="stat-card" id="card-temp">
+      <div class="stat-card__icon stat-card__icon--temp">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 13V5a3 3 0 0 0-6 0v8a5 5 0 1 0 6 0zm-3 7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Temperature</p>
+        <p class="stat-card__value" id="val-temp">-- <span class="stat-card__unit">°C</span></p>
+        <p class="stat-card__sub" id="sub-temp">Awaiting data…</p>
+      </div>
+    </article>
+
+    <article class="stat-card" id="card-bp">
+      <div class="stat-card__icon stat-card__icon--bp">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Blood Pressure</p>
+        <p class="stat-card__value" id="val-bp">-- <span class="stat-card__unit">mmHg</span></p>
+        <p class="stat-card__sub" id="sub-bp">Awaiting data…</p>
+      </div>
+    </article>
+
+    <article class="stat-card stat-card--anomaly" id="card-score">
+      <div class="stat-card__icon stat-card__icon--score">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm0 3.5L20.5 19h-17L12 5.5zM11 10v4h2v-4zm0 6v2h2v-2z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Anomaly Score</p>
+        <p class="stat-card__value" id="val-score">--</p>
+        <p class="stat-card__sub" id="sub-score">ML composite score</p>
+      </div>
+    </article>
+
+    <article class="stat-card" id="card-severity">
+      <div class="stat-card__icon stat-card__icon--severity">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      </div>
+      <div class="stat-card__body">
+        <p class="stat-card__label">Severity Level</p>
+        <p class="stat-card__value" id="val-severity">
+          <span class="severity-badge" id="badge-severity">---</span>
+        </p>
+        <p class="stat-card__sub" id="sub-patient">Patient: --</p>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ── Aggregate bar ──────────────────────────────────────── -->
+  <section class="agg-bar" aria-label="Alert Summary">
+    <div class="agg-item">
+      <span class="agg-dot agg-dot--high"></span>
+      <span class="agg-label">HIGH&nbsp;Alerts</span>
+      <span class="agg-val" id="agg-high">0</span>
+    </div>
+    <div class="agg-divider"></div>
+    <div class="agg-item">
+      <span class="agg-dot agg-dot--medium"></span>
+      <span class="agg-label">MEDIUM&nbsp;Alerts</span>
+      <span class="agg-val" id="agg-medium">0</span>
+    </div>
+    <div class="agg-divider"></div>
+    <div class="agg-item">
+      <span class="agg-dot agg-dot--low"></span>
+      <span class="agg-label">LOW&nbsp;Records</span>
+      <span class="agg-val" id="agg-low">0</span>
+    </div>
+    <div class="agg-divider"></div>
+    <div class="agg-item">
+      <span class="agg-label">Total Records</span>
+      <span class="agg-val" id="agg-total">0</span>
+    </div>
+    <div class="agg-divider"></div>
+    <div class="agg-item">
+      <span class="agg-label">Last Updated</span>
+      <span class="agg-val" id="agg-updated">--:--:--</span>
+    </div>
+  </section>
+
+  <!-- ── Charts section ────────────────────────────────────── -->
+  <section id="charts" class="charts-grid" aria-label="Vital Sign Charts">
+
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2 class="chart-card__title">Heart Rate</h2>
+        <span class="chart-card__badge" id="badge-hr-trend">Live</span>
+      </div>
+      <canvas id="chartHR" role="img" aria-label="Heart rate over time"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2 class="chart-card__title">Oxygen Saturation (SpO₂)</h2>
+        <span class="chart-card__badge" id="badge-spo2-trend">Live</span>
+      </div>
+      <canvas id="chartSpO2" role="img" aria-label="SpO2 over time"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2 class="chart-card__title">Body Temperature</h2>
+        <span class="chart-card__badge" id="badge-temp-trend">Live</span>
+      </div>
+      <canvas id="chartTemp" role="img" aria-label="Temperature over time"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card__header">
+        <h2 class="chart-card__title">Blood Pressure</h2>
+        <span class="chart-card__badge" id="badge-bp-trend">Live</span>
+      </div>
+      <canvas id="chartBP" role="img" aria-label="Blood pressure over time"></canvas>
+    </div>
+
+    <div class="chart-card chart-card--wide">
+      <div class="chart-card__header">
+        <h2 class="chart-card__title">Anomaly Score Timeline</h2>
+        <span class="chart-card__badge chart-card__badge--warn" id="badge-score-trend">Live</span>
+      </div>
+      <canvas id="chartScore" role="img" aria-label="Anomaly score over time"></canvas>
+    </div>
+
+  </section>
+
+  <!-- ── Alerts panel ───────────────────────────────────────── -->
+  <section id="alerts" class="panels-row" aria-label="Alert Notifications">
+
+    <div class="panel">
+      <div class="panel__header">
+        <h2 class="panel__title">
+          <span class="pulse-dot"></span>
+          Live Anomaly Alerts
+        </h2>
+        <button class="panel__clear-btn" id="clearAlertsBtn" title="Clear alerts">Clear</button>
+      </div>
+      <div class="panel__body" id="alertsList">
+        <p class="panel__empty">No alerts detected yet.</p>
+      </div>
+    </div>
+
+    <!-- Severity gauge -->
+    <div class="panel panel--narrow">
+      <div class="panel__header">
+        <h2 class="panel__title">Severity Distribution</h2>
+      </div>
+      <div class="panel__body panel__body--center">
+        <canvas id="chartDonut" class="donut-canvas" role="img" aria-label="Severity distribution donut chart"></canvas>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── History table ──────────────────────────────────────── -->
+  <section id="history" class="history-section" aria-label="Historical Records">
+    <div class="history-header">
+      <h2 class="history-title">Historical Records</h2>
+      <div class="history-controls">
+        <select id="patientFilter" class="history-select">
+          <option value="">All Patients</option>
+        </select>
+        <button class="btn btn--outline" id="refreshHistoryBtn">⟳ Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrapper" role="region" aria-label="Patient monitoring history table" tabindex="0">
+      <table class="data-table" id="historyTable">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Timestamp</th>
+            <th>Heart Rate</th>
+            <th>SpO₂</th>
+            <th>Temp (°C)</th>
+            <th>BP (mmHg)</th>
+            <th>Score</th>
+            <th>Severity</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="8" class="table-empty">Loading history…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer class="footer">
+  <p>Healthcare AI Anomaly Detection System &bull; Isolation Forest + Autoencoder &bull;
+     Built with Flask, PostgreSQL, Apache Kafka &amp; Chart.js</p>
+</footer>
+
+<!-- ═══════════════════════ JS ═══════════════════════ -->
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

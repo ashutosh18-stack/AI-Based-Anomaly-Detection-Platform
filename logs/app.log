@@ -1,0 +1,14 @@
+2026-03-07 19:41:03 [app] ERROR  Could not connect to PostgreSQL: connection to server at "localhost" (::1), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+
+2026-03-07 19:41:04 [app] ERROR  API endpoints that require the DB will fail until the DB is available.
+2026-03-07 19:41:05 [app] INFO  ML models loaded successfully.
+2026-03-07 19:41:05 [app] INFO  Flask app created – routes registered.
+2026-03-07 19:43:53 [app] INFO  Database schema verified / initialised.
+2026-03-07 19:44:07 [app] INFO  ML models loaded successfully.
+2026-03-07 19:44:07 [app] INFO  Flask app created – routes registered.
+2026-03-09 20:26:16 [app] INFO  Database schema verified / initialised.
+2026-03-09 20:26:21 [app] INFO  ML models loaded successfully.
+2026-03-09 20:26:21 [app] INFO  Flask app created – routes registered.
+2026-03-09 20:31:56 [app] INFO  Database schema verified / initialised.
+2026-03-09 20:32:00 [app] INFO  ML models loaded successfully.
+2026-03-09 20:32:00 [app] INFO  Flask app created – routes registered.
